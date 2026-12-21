@@ -1,15 +1,15 @@
 name: Mac app
 
-# Builds the app for one Mac type. Runs only when started by hand, because private repos pay for build minutes and
+# Builds the app for Macs. Runs only when started by hand, because private repos pay for build minutes and
 # Mac minutes cost the most. The Linux job starts the game server first, so a broken build stops before the Mac job.
 on:
   workflow_dispatch:
     inputs:
       arch:
-        description: "arm64 for M1 and later, x64 for Intel"
+        description: "arm64 for M1 and later, x64 for Intel. Pick one if the repo is private, to save minutes"
         type: choice
-        options: [ arm64, x64 ]
-        default: arm64
+        options: [ both, arm64, x64 ]
+        default: both
 
 permissions:
   contents: read
@@ -99,7 +99,7 @@ jobs:
     runs-on: macos-latest
     strategy:
       matrix:
-        arch: [ "${{ inputs.arch }}" ]
+        arch: ${{ fromJSON(inputs.arch == 'both' && '["arm64","x64"]' || format('["{0}"]', inputs.arch)) }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
