@@ -57,6 +57,8 @@ public class ComputerPlayer6 extends ComputerPlayer {
     private static final int MAX_SIMULATED_NODES_OVER_BUDGET = 100;
     // -Dxmage.ai.nodeScale scales every skill's node budget, e.g. 0.5 on a small server (fewer nodes, faster turns)
     private static final double NODE_SCALE = nodeScale();
+    // Mana Space: search on what this seat could know, not the real hands and library order (see hideUnknownCards)
+    static final boolean FAIR_HIDDEN_INFO = !"false".equalsIgnoreCase(System.getProperty("xmage.ai.fairInfo", "true"));
     // a search waits this long for a free search thread before the AI gives up on it (-Dxmage.ai.queueWaitSecs,
     // default 15s); the wait doesn't count as think time, so AI players on a busy server don't lose their search
     private static final int MAX_SECONDS_WAITING_FOR_A_SEARCH_THREAD = queueWaitSecs();
@@ -1537,7 +1539,42 @@ public class ComputerPlayer6 extends ComputerPlayer {
             SimulatedPlayer2 simPlayer = new SimulatedPlayer2(oldPlayer, oldPlayer.getId().equals(playerId));
             sim.getState().getPlayers().put(oldPlayer.getId(), simPlayer);
         }
+        if (FAIR_HIDDEN_INFO) {
+            hideUnknownCards(sim, playerId);
+        }
         return sim;
+    }
+
+    /**
+     * Mana Space: the search plays on a copy of the real game, so without this the AI planned with every opponent's
+     * actual hand and every library's actual order. Here each opponent's hand is swapped for random cards from their
+     * own library and hand, and every library is shuffled, as the Monte Carlo AI does (MCTSNode.randomizePlayers).
+     * Hand sizes stay the same. Off with -Dxmage.ai.fairInfo=false.
+     */
+    static void hideUnknownCards(Game sim, UUID myId) {
+        for (Player player : sim.getState().getPlayers().values()) {
+            try {
+                if (!player.getId().equals(myId)) {
+                    int handSize = player.getHand().size();
+                    player.getLibrary().addAll(player.getHand().getCards(sim), sim);
+                    player.getHand().clear();
+                    player.getLibrary().shuffle();
+                    for (int i = 0; i < handSize; i++) {
+                        mage.cards.Card card = player.getLibrary().drawFromTop(sim);
+                        if (card == null) {
+                            break;
+                        }
+                        card.setZone(mage.constants.Zone.HAND, sim);
+                        player.getHand().add(card);
+                    }
+                } else {
+                    player.getLibrary().shuffle();
+                }
+            } catch (RuntimeException e) {
+                // a copy the search can still use beats no search at all
+                logger.warn("AI couldn't hide unknown cards of " + player.getName() + ": " + e);
+            }
+        }
     }
 
     private boolean checkForRepeatedAction(Game sim, SimulationNode2 node, Ability action, UUID playerId) {
