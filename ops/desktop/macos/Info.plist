@@ -5,17 +5,17 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>Playmat</string>
+  <string>Mana Space</string>
   <key>CFBundleExecutable</key>
   <string>Playmat</string>
   <key>CFBundleIconFile</key>
   <string>playmat</string>
   <key>CFBundleIdentifier</key>
-  <string>io.github.arcanite24.playmat</string>
+  <string>io.github.harveymarshall.manaspace</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>Playmat</string>
+  <string>Mana Space</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -29,6 +29,6 @@
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSHumanReadableCopyright</key>
-  <string>A fan project, MIT licensed. Not affiliated with Wizards of the Coast.</string>
+  <string>A fan project built on Playmat and XMage, MIT licensed. Not affiliated with Wizards of the Coast.</string>
 </dict>
 </plist>

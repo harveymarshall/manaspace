@@ -100,7 +100,7 @@ final class Layout {
             Path jar = Paths.get(Layout.class.getProtectionDomain().getCodeSource().getLocation().toURI());
             return (Files.isDirectory(jar) ? jar : jar.getParent()).toAbsolutePath().normalize();
         } catch (URISyntaxException e) {
-            throw new IOException("Can't tell where Playmat is installed", e);
+            throw new IOException("Can't tell where Mana Space is installed", e);
         }
     }
 
@@ -114,10 +114,10 @@ final class Layout {
         if (isWindows()) {
             String local = System.getenv("LOCALAPPDATA");
             return (local != null && !local.isEmpty() ? Paths.get(local) : home.resolve("AppData").resolve("Local"))
-                    .resolve("Playmat");
+                    .resolve("Mana Space");
         }
         if (isMac()) {
-            return home.resolve("Library").resolve("Application Support").resolve("Playmat");
+            return home.resolve("Library").resolve("Application Support").resolve("Mana Space");
         }
         String xdg = System.getenv("XDG_DATA_HOME");
         return (xdg != null && !xdg.isEmpty() ? Paths.get(xdg) : home.resolve(".local").resolve("share")).resolve("playmat");

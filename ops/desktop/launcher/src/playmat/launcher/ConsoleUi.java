@@ -8,7 +8,7 @@ final class ConsoleUi implements Ui {
 
     @Override
     public void starting(String headline, String detail) {
-        System.out.println(ascii("Playmat: " + headline + (detail.isEmpty() ? "" : " " + detail)));
+        System.out.println(ascii("Mana Space: " + headline + (detail.isEmpty() ? "" : " " + detail)));
     }
 
     @Override
@@ -24,7 +24,7 @@ final class ConsoleUi implements Ui {
 
     @Override
     public void ready(String url, String lanUrl) {
-        System.out.println("Playmat is ready: open " + url);
+        System.out.println("Mana Space is ready: open " + url);
         if (lanUrl != null) {
             System.out.println("Players on your network can open " + lanUrl);
         }
@@ -33,7 +33,7 @@ final class ConsoleUi implements Ui {
 
     @Override
     public void failed(String headline, String detail, boolean canRetry) {
-        System.out.println(ascii("Playmat: " + headline));
+        System.out.println(ascii("Mana Space: " + headline));
         if (!detail.isEmpty()) {
             System.out.println(ascii("  " + detail));
         }
@@ -46,6 +46,6 @@ final class ConsoleUi implements Ui {
 
     @Override
     public void updateAvailable(String version, String url) {
-        System.out.println("Playmat " + version + " is available: " + url);
+        System.out.println("Mana Space " + version + " is available: " + url);
     }
 }

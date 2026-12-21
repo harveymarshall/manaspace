@@ -57,13 +57,13 @@ final class WebServer {
 
     private static final String STARTING_PAGE = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            + "<meta http-equiv=\"refresh\" content=\"3\"><title>Playmat is starting</title><style>"
+            + "<meta http-equiv=\"refresh\" content=\"3\"><title>Mana Space is starting</title><style>"
             + "body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111614;color:#ece6d6;"
             + "font:16px/1.5 system-ui,sans-serif;text-align:center}"
             + "p{margin:.4em 1em}.s{color:#a59f90;font-size:14px}"
             + "i{display:inline-block;width:28px;height:28px;border:3px solid #3a5a51;border-top-color:#f0b13d;"
             + "border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(1turn)}}"
-            + "</style></head><body><div><i></i><p>Playmat is starting&hellip;</p>"
+            + "</style></head><body><div><i></i><p>Mana Space is starting&hellip;</p>"
             + "<p class=\"s\">The first start prepares the card database and takes a few minutes. "
             + "This page opens the game by itself when it's ready.</p></div></body></html>";
 

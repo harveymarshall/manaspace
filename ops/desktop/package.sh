@@ -3,7 +3,7 @@
 # checksum-verified), so players install nothing else.
 #
 #   ops/desktop/package.sh linux   x64|arm64 <build-dir> <dist-dir>   -> Playmat-Linux-<arch>.tar.gz
-#   ops/desktop/package.sh macos   x64|arm64 <build-dir> <dist-dir>   -> Playmat-macOS-<arch>.dmg and .tar.gz (run on macOS)
+#   ops/desktop/package.sh macos   x64|arm64 <build-dir> <dist-dir>   -> ManaSpace-macOS-<arch>.dmg and .tar.gz (run on macOS)
 #   ops/desktop/package.sh windows x64       <build-dir> <dist-dir>   -> Playmat-Setup-Windows-x64.exe (run on Windows,
 #                                                                         with Inno Setup 6)
 #
@@ -85,7 +85,7 @@ case "$OS" in
     ;;
 
   macos)
-    bundle=$WORK/Playmat.app
+    bundle="$WORK/Mana Space.app"
     mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
     lay_out "$bundle/Contents/Resources"
     sed "s/@VERSION@/$VERSION/g" "$HERE/macos/Info.plist" > "$bundle/Contents/Info.plist"
@@ -97,18 +97,18 @@ case "$OS" in
     # Developer ID, a downloaded app still asks to be opened once from System Settings (the install script
     # doesn't: curl downloads aren't quarantined).
     codesign --force --sign - "$bundle" || echo "warning: codesign failed; the app is unsigned" >&2
-    tar -C "$WORK" -czf "$DIST/Playmat-macOS-$ARCH.tar.gz" Playmat.app
+    tar -C "$WORK" -czf "$DIST/ManaSpace-macOS-$ARCH.tar.gz" "Mana Space.app"
     dmg_src=$WORK/dmg
     mkdir -p "$dmg_src"
     cp -R "$bundle" "$dmg_src/"
     ln -s /Applications "$dmg_src/Applications"
     # hdiutil now and then fails with "Resource busy" on CI machines; a retry gets past it
     for attempt in 1 2 3; do
-      hdiutil create -volname Playmat -srcfolder "$dmg_src" -ov -format UDZO "$DIST/Playmat-macOS-$ARCH.dmg" >/dev/null && break
+      hdiutil create -volname "Mana Space" -srcfolder "$dmg_src" -ov -format UDZO "$DIST/ManaSpace-macOS-$ARCH.dmg" >/dev/null && break
       [ "$attempt" = 3 ] && { echo "hdiutil failed" >&2; exit 1; }
       sleep 10
     done
-    out="$DIST/Playmat-macOS-$ARCH.dmg and .tar.gz"
+    out="$DIST/ManaSpace-macOS-$ARCH.dmg and .tar.gz"
     ;;
 
   windows)

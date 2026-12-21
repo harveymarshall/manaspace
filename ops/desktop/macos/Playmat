@@ -2,7 +2,7 @@
 # Playmat.app's executable: the launcher on the Java runtime bundled in Contents/Resources.
 RES=$(cd "$(dirname "$0")/../Resources" && pwd)
 exec "$RES/runtime/bin/java" \
-  -Xdock:name=Playmat \
+  -Xdock:name="Mana Space" \
   -Xdock:icon="$RES/playmat.icns" \
-  -Dapple.awt.application.name=Playmat \
+  -Dapple.awt.application.name="Mana Space" \
   -jar "$RES/app/playmat-launcher.jar" "$@"

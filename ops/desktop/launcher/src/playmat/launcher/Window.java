@@ -77,7 +77,7 @@ final class Window implements Ui {
         } catch (Exception ignored) {
             // the default look works too
         }
-        frame = new JFrame("Playmat");
+        frame = new JFrame("Mana Space");
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override
@@ -104,7 +104,7 @@ final class Window implements Ui {
         root.add(logoColumn, BorderLayout.WEST);
 
         JPanel body = column();
-        headline = label("Starting Playmat…", 20f, Font.BOLD, INK);
+        headline = label("Starting Mana Space…", 20f, Font.BOLD, INK);
         detail = label(" ", 13f, Font.PLAIN, INK_DIM);
         progress = label(" ", 12f, Font.PLAIN, INK_DIM);
         bar = new JProgressBar();
@@ -152,7 +152,7 @@ final class Window implements Ui {
                 + "Off: anyone signs in with just a name.</html>");
         accountsBox.addActionListener(e -> {
             int answer = JOptionPane.showConfirmDialog(frame,
-                    "Playmat restarts its game server to apply this.\nAnyone playing right now will be disconnected for a moment.",
+                    "Mana Space restarts its game server to apply this.\nAnyone playing right now will be disconnected for a moment.",
                     "Restart the game server?", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
             if (answer == JOptionPane.OK_OPTION) {
                 main.setAccounts(accountsBox.isSelected());
@@ -230,7 +230,7 @@ final class Window implements Ui {
             url = readyUrl;
             headline.setForeground(INK);
             headline.setText("Ready to play");
-            detail.setText(html("Playmat opened in your browser. If it didn't, press Play. Keep this window open while you play."));
+            detail.setText(html("Mana Space opened in your browser. If it didn't, press Play. Keep this window open while you play."));
             progress.setText(readyUrl);
             bar.setVisible(false);
             play.setEnabled(true);
@@ -269,7 +269,7 @@ final class Window implements Ui {
     @Override
     public void updateAvailable(String version, String releaseUrl) {
         SwingUtilities.invokeLater(() -> {
-            update.setText("Playmat " + version + " is out: click to download it");
+            update.setText("Mana Space " + version + " is out: click to download it");
             update.setVisible(true);
             frame.pack();
         });
@@ -277,10 +277,10 @@ final class Window implements Ui {
 
     private void confirmQuit() {
         if (play.isEnabled()) {
-            Object[] options = {"Quit Playmat", "Keep playing"};
+            Object[] options = {"Quit Mana Space", "Keep playing"};
             int answer = JOptionPane.showOptionDialog(frame,
                     "Quitting stops the game server. Games in progress end, for you and for anyone who joined you.",
-                    "Quit Playmat?", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[1]);
+                    "Quit Mana Space?", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[1]);
             if (answer != 0) {
                 return;
             }

@@ -246,7 +246,7 @@ final class GameServer {
         factory.setNamespaceAware(true);
         Document doc = factory.newDocumentBuilder().parse(config.toFile());
         Element server = (Element) doc.getElementsByTagName("server").item(0);
-        server.setAttribute("serverName", "Playmat");
+        server.setAttribute("serverName", "Mana Space");
         server.setAttribute("authenticationActivated", Boolean.toString(settings.accounts()));
         server.setAttribute("saveGameActivated", "false");
         // only pages served by this launcher may open a game connection, not any site the player visits

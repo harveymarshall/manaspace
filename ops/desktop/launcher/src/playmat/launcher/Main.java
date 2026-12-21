@@ -55,11 +55,11 @@ public final class Main {
             launch(options, headless);
         } catch (Throwable e) {
             // javaw has no console: without this a failed start would just do nothing
-            Log.error("Playmat couldn't start", e);
+            Log.error("Mana Space couldn't start", e);
             if (!headless) {
                 try {
-                    javax.swing.JOptionPane.showMessageDialog(null, "Playmat couldn't start:\n" + e,
-                            "Playmat", javax.swing.JOptionPane.ERROR_MESSAGE);
+                    javax.swing.JOptionPane.showMessageDialog(null, "Mana Space couldn't start:\n" + e,
+                            "Mana Space", javax.swing.JOptionPane.ERROR_MESSAGE);
                 } catch (Throwable ignored) {
                     // no display after all
                 }
@@ -77,7 +77,7 @@ public final class Main {
         // held for the life of the process (a collected channel would release it)
         instanceLock = lock;
         if (lock == null) {
-            System.out.println("Playmat is already running: http://localhost:" + WebServer.PORT);
+            System.out.println("Mana Space is already running: http://localhost:" + WebServer.PORT);
             if (!headless) {
                 browse("http://localhost:" + WebServer.PORT);
             }
@@ -86,7 +86,7 @@ public final class Main {
         }
 
         Log.open(layout.logs().resolve("launcher.log"));
-        Log.info("Playmat " + layout.version() + " on " + System.getProperty("os.name") + " " + System.getProperty("os.arch")
+        Log.info("Mana Space " + layout.version() + " on " + System.getProperty("os.name") + " " + System.getProperty("os.arch")
                 + ", Java " + System.getProperty("java.version"));
         Log.info("App: " + layout.app + "  Data: " + layout.data);
 
@@ -170,13 +170,13 @@ public final class Main {
 
     private void run() {
         try {
-            ui.starting("Starting Playmat…", "");
+            ui.starting("Starting Mana Space…", "");
             gameServer.stopLeftover();
 
             if (!webStarted) {
                 if (!Network.isFree(WebServer.PORT)) {
                     ui.failed("Port " + WebServer.PORT + " is in use",
-                            "Another program is using it, maybe another copy of Playmat. Close it, then try again.", true);
+                            "Another program is using it, maybe another copy of Mana Space. Close it, then try again.", true);
                     return;
                 }
                 webServer.start();
@@ -198,7 +198,7 @@ public final class Main {
             String waitNote = first
                     ? "First start: preparing the card database. This takes a few minutes, only this once."
                     : "Loading cards. This takes a moment.";
-            ui.starting(first ? "Setting up Playmat…" : "Starting Playmat…", waitNote);
+            ui.starting(first ? "Setting up Mana Space…" : "Starting Mana Space…", waitNote);
 
             long started = System.currentTimeMillis();
             Thread ticker = new Thread(() -> {
@@ -243,7 +243,7 @@ public final class Main {
             Thread.currentThread().interrupt();
         } catch (Exception e) {
             Log.error("Start failed", e);
-            ui.failed("Playmat couldn't start", e.getMessage() == null ? e.toString() : e.getMessage(), true);
+            ui.failed("Mana Space couldn't start", e.getMessage() == null ? e.toString() : e.getMessage(), true);
         }
     }
 
@@ -269,7 +269,7 @@ public final class Main {
                 }
                 Matcher tag = Pattern.compile("\"tag_name\"\\s*:\\s*\"v?([0-9.]+)\"").matcher(response.body());
                 if (tag.find() && newer(tag.group(1), current)) {
-                    Log.info("Playmat " + tag.group(1) + " is available");
+                    Log.info("Mana Space " + tag.group(1) + " is available");
                     ui.updateAvailable(tag.group(1), RELEASES);
                 }
             } catch (Exception e) {

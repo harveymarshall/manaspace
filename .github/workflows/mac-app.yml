@@ -43,6 +43,8 @@ jobs:
           cd Mage.Server && mvn -B -ntp package assembly:single -DskipTests
       - name: Build the web client
         working-directory: Mage.Web.Client
+        env:
+          VITE_APP_NAME: Mana Space
         # no VITE_IMAGE_PROXY: a desktop install has no image cache, pictures come straight from Scryfall
         run: |
           npm ci

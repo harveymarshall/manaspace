@@ -41,7 +41,7 @@ final class Settings {
 
     private void save() {
         try (OutputStream out = Files.newOutputStream(file)) {
-            values.store(out, "Playmat settings");
+            values.store(out, "Mana Space settings");
         } catch (IOException e) {
             Log.warn("Can't save " + file + ": " + e.getMessage());
         }
