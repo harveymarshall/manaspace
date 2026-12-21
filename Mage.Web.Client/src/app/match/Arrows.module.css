@@ -1,0 +1,161 @@
+.arrows {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-arrows);
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* the marching dashes: a layer of their own, so a dash moving repaints nothing else */
+.marching {
+  will-change: transform;
+}
+
+.ink {
+  opacity: 0.85;
+}
+
+/* the ink's shadow: the same dashes, offset and dark, without a filter to redo every frame */
+.inkShade {
+  transform: translate(0, 2px);
+}
+
+.inkShade path {
+  stroke: rgb(var(--shade-rgb) / 0.5) !important;
+  stroke-width: 7 !important;
+}
+
+.ink path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+  /* a few runs as the arrow appears, then still: a dash moving is redrawn on the page's own thread every frame
+     (about a quarter of it on a Retina screen), for as long as the arrow stays up */
+  animation: march 900ms linear 3;
+}
+
+/* a block being dragged, over an attacker it can be dropped on: the block line, lit as the decision */
+.blockLive {
+  stroke: var(--decision);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 12 10;
+  filter: drop-shadow(0 0 8px var(--decision-glow)) drop-shadow(0 2px 3px rgb(var(--shade-rgb) / 0.6));
+}
+
+.live {
+  fill: none;
+  stroke: var(--decision);
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px var(--decision-glow)) drop-shadow(0 2px 3px rgb(var(--shade-rgb) / 0.6));
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+/*
+ * an attack: a heavy oxblood stroke with an ember glow, and a bright pulse running toward the target. Glow, body and
+ * pulse are three layers; the pulse layer has no filter, so its marching repaints nothing heavy. A player's earned
+ * arrow color (B300) sets --attack and --attack-flow on the layers' group: the same weights, another ink.
+ */
+.attack {
+  fill: none;
+  stroke-linecap: round;
+  animation: attack-in 260ms var(--ease-out, ease-out) both;
+}
+
+.attackGlow {
+  stroke: color-mix(in srgb, var(--attack, var(--oxblood-lit)) 35%, transparent);
+  stroke-width: 22;
+  filter: blur(6px);
+}
+
+.attackBody {
+  stroke: var(--attack, var(--oxblood-lit));
+  stroke-width: 9;
+  filter: drop-shadow(0 3px 4px rgb(var(--shade-rgb) / 0.65));
+}
+
+.attackFlow {
+  stroke: var(--attack-flow, var(--oxblood-ink));
+  stroke-width: 3;
+  stroke-dasharray: 18 70;
+  opacity: 0.85;
+}
+
+.attackFlow .attack {
+  /* runs a few times, then rests (see .ink path) */
+  animation: attack-in 260ms var(--ease-out, ease-out) both, march-attack 700ms linear 3;
+}
+
+@keyframes march-attack {
+  to {
+    stroke-dashoffset: -88;
+  }
+}
+
+@keyframes attack-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attack,
+  .attackFlow .attack,
+  .ink path {
+    animation: none;
+  }
+}
+
+/* a horde's stacks feed into one trunk: the feeders are thinner and carry no head */
+.attackGlow .feeder {
+  stroke-width: 12;
+}
+
+.attackBody .feeder {
+  stroke-width: 5;
+}
+
+/* how many creatures a trunk carries, where its feeders meet */
+.attackCount circle {
+  fill: color-mix(in srgb, var(--attack, var(--oxblood-lit)) 68%, var(--mat-950));
+  stroke: var(--attack, var(--oxblood-lit));
+  stroke-width: 3;
+  filter: drop-shadow(0 3px 4px rgb(var(--shade-rgb) / 0.65));
+}
+
+.attackCount text {
+  fill: var(--ink-strong);
+  font-family: var(--font-print);
+  font-size: 22px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* hovering one defender dims arrows aimed at every other defender */
+.dim {
+  opacity: 0.14;
+  transition: opacity var(--dur-quick) linear;
+}
+
+/* numbered target marker along multi-target spell/ability arrows */
+.targetBadge circle {
+  fill: var(--mat-900);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.targetBadge text {
+  fill: var(--ink-strong);
+  font-family: var(--font-print);
+  font-size: 18px;
+  font-weight: 700;
+  text-anchor: middle;
+}

@@ -1,0 +1,297 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--space-5);
+  height: 100%;
+}
+
+.shelf {
+  min-height: 0;
+}
+
+.shelfScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 14px 20px 2px;
+}
+
+.favoritesSection {
+  margin-bottom: var(--space-4);
+}
+
+.groupLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-print-wide);
+  text-transform: uppercase;
+  color: var(--gold, var(--ink-soft));
+}
+
+.shelfDivider {
+  margin: var(--space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--ink-ghost);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px 20px;
+  align-content: start;
+}
+
+.cell {
+  min-width: 0;
+}
+
+.detail {
+  align-self: start;
+  /* a short screen (a phone on its side) scrolls the panel rather than clipping its buttons */
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.detailBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.detailName {
+  font-size: var(--text-3xl);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.detailNote {
+  color: var(--ink-soft);
+}
+
+.subLabel {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-print-wide);
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.sleeves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* the picker, and beside it a thank-you sleeve not earned yet */
+.sleeveRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  width: 32px;
+  height: 44px;
+  border: 0;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgb(var(--shade-rgb) / 0.4), var(--shadow-placed);
+  cursor: pointer;
+}
+
+/* a sleeve up close: its back at a size you can see the painting */
+.sleevePreview {
+  width: min(240px, 70%);
+  margin: 0 auto;
+}
+
+.swatch[aria-checked='true'] {
+  box-shadow: inset 0 0 0 1px rgb(var(--shade-rgb) / 0.4), 0 0 0 2px var(--ink);
+}
+
+
+.importForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.textareaLabel {
+  font-family: var(--font-print);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-print-wide);
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.textarea {
+  min-height: 260px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: rgb(var(--mat-rgb) / 0.6);
+  box-shadow: inset 0 0 0 1.5px var(--ink-ghost), inset 0 2px 6px rgb(var(--shade-rgb) / 0.4);
+  color: var(--ink-strong);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  resize: vertical;
+  caret-color: var(--ink-strong);
+}
+
+.textarea:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ink-strong);
+}
+
+.error {
+  color: var(--danger-text);
+  font-size: var(--text-sm);
+}
+
+/* something importable is being dragged over the shelf */
+.shelf {
+  position: relative;
+  transition: box-shadow var(--dur-quick) ease;
+}
+
+.dropping {
+  box-shadow: inset 0 0 0 2px var(--ink-strong);
+}
+
+.dropHint {
+  position: absolute;
+  inset: var(--space-4);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  border-radius: calc(var(--radius-zone) - 4px);
+  background: rgb(var(--mat-rgb) / 0.82);
+  box-shadow: inset 0 0 0 1.5px var(--ink-faint);
+  color: var(--ink-strong);
+  font-family: var(--font-print);
+  font-size: var(--text-xl);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  pointer-events: none;
+  animation: hint var(--dur-place) var(--ease-place);
+}
+
+/* no decks of your own yet: one printed line on the shelf */
+.emptyShelf {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--space-2);
+  color: var(--ink-soft);
+}
+
+.emptyShelf kbd,
+.detailBody kbd {
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--mat-600);
+  box-shadow: inset 0 -2px 0 rgb(var(--shade-rgb) / 0.35), inset 0 0 0 1px var(--ink-faint);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+/* a deck just imported slides onto the shelf */
+.arrived {
+  animation: arrive var(--dur-print) var(--ease-place);
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* export, duplicate, rename: the deck's housekeeping, quieter than editing it */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.renameForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.renameButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* the destructive action stands apart from the rest */
+.remove {
+  margin-top: var(--space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrived,
+  .dropHint {
+    animation: none;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+}
+
+@keyframes hint {
+  from {
+    opacity: 0;
+  }
+}
+
+.sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: var(--space-2);
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+}
+
+.syncFailed {
+  color: var(--danger-text);
+}
+
+/* a phone: the shelf, then the chosen deck under it, the page scrolling as one */
+@media (max-width: 720px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    gap: var(--space-4);
+    overflow-y: auto;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+    padding-right: 2px;
+  }
+
+  .detail {
+    max-height: none;
+    overflow-y: visible;
+    scroll-margin-top: var(--space-2);
+  }
+
+  .swatch {
+    width: 40px;
+    height: 52px;
+  }
+}

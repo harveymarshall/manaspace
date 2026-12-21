@@ -1,0 +1,253 @@
+.piles {
+  position: absolute;
+  display: flex;
+  gap: 14px;
+  z-index: var(--z-piles);
+}
+
+.pile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 112px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pile:disabled {
+  cursor: default;
+}
+
+/* a printed card zone under each pile */
+.stack {
+  position: relative;
+  width: 92px;
+  aspect-ratio: 63 / 88;
+  border-radius: 7px;
+  box-shadow:
+    0 0 0 1.5px var(--ink-faint),
+    calc(var(--depth, 0) * 1px) calc(var(--depth, 0) * 1.5px) 0 rgb(var(--shade-rgb) / 0.35);
+}
+
+.empty {
+  background: rgb(var(--ink-rgb) / 0.03);
+}
+
+.pile:hover:not(:disabled) .stack {
+  box-shadow: 0 0 0 2px var(--ink-soft);
+}
+
+.count {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  translate: -50% 0;
+  min-width: 34px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(var(--mat-rgb) / 0.88);
+  box-shadow: 0 0 0 1px var(--ink-faint);
+  font-family: var(--font-print);
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.label {
+  font-family: var(--font-print);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+/* a commander that can be cast from the command zone glows like a playable card in hand */
+.castable .stack {
+  box-shadow: 0 0 0 2px var(--ink-soft), 0 0 16px 3px rgb(var(--ink-rgb) / 0.35);
+}
+
+.castable:hover .stack,
+.castable:focus-visible .stack {
+  box-shadow: 0 0 0 3px var(--decision), 0 0 22px 4px var(--decision-glow);
+}
+
+/* commander tax: what the next cast costs on top of the card's own cost */
+.tax {
+  position: absolute;
+  top: 6px;
+  right: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgb(var(--mat-rgb) / 0.9);
+  box-shadow: 0 0 0 1px var(--ink-faint);
+  font-family: var(--font-print);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+/* the room a dungeon's venture marker is in, over the dungeon's card */
+.room {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  translate: -50% 0;
+  max-width: 128px;
+  padding: 2px 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgb(var(--mat-rgb) / 0.9);
+  box-shadow: 0 0 0 1px var(--ink-faint);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink-strong);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label svg {
+  vertical-align: -2px;
+}
+
+/* multiplayer: an opponent's zones as one row of counters under their seat */
+/* one row: a long commander name shortens instead of wrapping onto a second row, where it lay over the log button (#249) */
+.mini {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  max-width: 270px;
+}
+
+.mini > .chip {
+  flex: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--mat-rgb) / 0.7);
+  box-shadow: inset 0 0 0 1px var(--ink-ghost);
+  color: var(--ink);
+  font-family: var(--font-print);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+button.chip {
+  cursor: pointer;
+}
+
+button.chip:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1.5px var(--ink-soft);
+}
+
+button.chip:disabled {
+  color: var(--ink-dim);
+  cursor: default;
+}
+
+.chipCommander {
+  max-width: 100%;
+}
+
+.mini > .chipCommander {
+  flex: 0 1 auto;
+  min-width: 64px;
+  overflow: hidden;
+}
+
+.mini .chipName {
+  min-width: 0;
+}
+
+.mini > .chipCommander > svg {
+  flex: none;
+}
+
+.chipName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipCommander b {
+  color: var(--ink-strong);
+}
+
+.chipCommanderOut {
+  color: var(--ink-dim);
+  background: rgb(var(--mat-rgb) / 0.5);
+}
+
+.chipCommanderPlay {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(var(--decision-rgb) / 0.55);
+}
+
+.chipCommanderPlay > svg {
+  color: var(--decision);
+}
+
+/* touch: the counters beside a seat open their zones; a finger needs a bigger chip */
+:global([data-touch]) .chip {
+  min-height: var(--touch-target, 0px);
+  min-width: var(--touch-target, 0px);
+}
+
+/* Phase 6 Command-Zone Frames (kind "cmdframe") */
+.cmdFramed[data-cmd-frame='cmd-gold-filigree'] .stack {
+  box-shadow: 0 0 0 2px #e2c27a, 0 0 0 4px #9e7328, 0 0 16px rgb(226 194 122 / 0.42);
+}
+
+.cmdFramed[data-cmd-frame='cmd-phyrexian'] .stack {
+  box-shadow: 0 0 0 2px #d8cbb5, 0 0 0 4px #991b1b, 0 0 18px rgb(153 27 27 / 0.55);
+}
+
+.cmdFramed[data-cmd-frame='cmd-ravnica'] .stack {
+  box-shadow: 0 0 0 2px #5da9e9, 0 0 0 4px #f4d35e, 0 0 16px rgb(93 169 233 / 0.45);
+}
+
+.cmdFramed[data-cmd-frame='cmd-eldrazi'] .stack {
+  box-shadow: 0 0 0 2px #c4b5fd, 0 0 0 4px #7e22ce, 0 0 20px rgb(168 85 247 / 0.58);
+}
+
+.cmdFramed[data-cmd-frame='cmd-constellation'] .stack {
+  box-shadow: 0 0 0 2px #67e8f9, 0 0 0 4px #facc15, 0 0 20px rgb(103 232 249 / 0.52);
+}
+
+.cmdFramed[data-cmd-frame] .label {
+  color: var(--ink-strong);
+}
+
+.chipFramed[data-cmd-frame='cmd-gold-filigree'] {
+  box-shadow: inset 0 0 0 1.5px #e2c27a, 0 0 10px rgb(226 194 122 / 0.35);
+}
+
+.chipFramed[data-cmd-frame='cmd-phyrexian'] {
+  box-shadow: inset 0 0 0 1.5px #d8cbb5, 0 0 10px rgb(153 27 27 / 0.45);
+}
+
+.chipFramed[data-cmd-frame='cmd-ravnica'] {
+  box-shadow: inset 0 0 0 1.5px #5da9e9, 0 0 10px rgb(244 211 94 / 0.35);
+}
+
+.chipFramed[data-cmd-frame='cmd-eldrazi'] {
+  box-shadow: inset 0 0 0 1.5px #c4b5fd, 0 0 12px rgb(168 85 247 / 0.45);
+}
+
+.chipFramed[data-cmd-frame='cmd-constellation'] {
+  box-shadow: inset 0 0 0 1.5px #67e8f9, 0 0 12px rgb(250 204 21 / 0.4);
+}

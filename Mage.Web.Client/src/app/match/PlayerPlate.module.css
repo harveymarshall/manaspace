@@ -1,0 +1,507 @@
+/*
+ * A seat printed on the mat: flat ink, no shadow. The avatar disc is dyed in the player's sleeve color so a seat
+ * reads as the owner of the cards in that color; life is set in big printed numerals.
+ */
+.plate {
+  --sleeve: var(--mat-500);
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 248px;
+  padding: 12px 22px 12px 12px;
+  border-radius: var(--radius-zone);
+  background: rgb(var(--mat-rgb) / 0.62);
+  box-shadow: inset 0 0 0 1.5px var(--ink-faint);
+  z-index: var(--z-seat);
+  transition: box-shadow var(--dur-quick) linear;
+}
+
+/* whose turn it is: the seat's outline is printed heavy */
+.active {
+  box-shadow: inset 0 0 0 2.5px var(--ink-strong);
+}
+
+/* the player has to decide now: amber, the one decision color */
+.deciding {
+  box-shadow: inset 0 0 0 2.5px var(--decision);
+}
+
+.targetable {
+  cursor: crosshair;
+  box-shadow: inset 0 0 0 2.5px var(--ink-strong), 0 0 0 6px rgb(var(--ink-rgb) / 0.16);
+}
+
+.selected {
+  box-shadow: inset 0 0 0 3px var(--decision), 0 0 0 6px rgb(var(--decision-rgb) / 0.22);
+}
+
+.left {
+  opacity: 0.5;
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sleeve) 62%, var(--mat-900));
+  box-shadow: inset 0 0 0 2px rgb(var(--ink-strong-rgb) / 0.55);
+  font-family: var(--font-print);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-strong);
+}
+
+.deciding .avatar {
+  box-shadow: inset 0 0 0 2.5px var(--decision);
+}
+
+/* a Career avatar: its sigil drawn on a disc in its own colours */
+.avatar[data-crest] {
+  background: radial-gradient(circle at 50% 35%, var(--crest-light), var(--crest-dark));
+  color: var(--ink-strong);
+}
+
+.avatarArt {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.crest {
+  width: 62%;
+  height: 62%;
+}
+
+/* a supporter's thank-you: a brass ring around the disc */
+.ring {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.rope {
+  position: absolute;
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  transform: rotate(-90deg);
+}
+
+.rope circle {
+  fill: none;
+  stroke: var(--danger-text);
+  stroke-width: 4;
+  stroke-linecap: round;
+  /* counted down locally in quarter seconds: the stroke glides between ticks */
+  transition: stroke-dasharray 250ms linear;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name {
+  max-width: 240px;
+  font-family: var(--font-print);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-print-wide);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flair {
+  margin-left: 6px;
+  color: var(--brass);
+  vertical-align: -1px;
+}
+
+/* the Career title, or a supporter's Patron */
+.title {
+  margin-top: -2px;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-print);
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.active .name {
+  color: var(--ink-strong);
+}
+
+.lifeRow {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* life: big printed numerals, like a spindown face */
+.life {
+  font-family: var(--font-print);
+  font-size: 60px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.86;
+  color: var(--ink-strong);
+}
+
+.unit {
+  margin-right: 6px;
+  font-family: var(--font-print);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-print-wide);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.hurt {
+  animation: hurt 700ms var(--ease-place);
+}
+
+.healed {
+  animation: healed 700ms var(--ease-place);
+}
+
+.delta {
+  position: absolute;
+  left: 0;
+  top: -26px;
+  font-family: var(--font-print);
+  font-size: 30px;
+  font-weight: 700;
+  pointer-events: none;
+  animation: float 1400ms var(--ease-place) forwards;
+}
+
+.deltaDown {
+  color: var(--danger-text);
+}
+
+.deltaUp {
+  color: var(--sage);
+}
+
+/*
+ * Counters, commander damage, floating mana and what's left to pay: short columns of chips beside the life, filled
+ * top to bottom, then left to right. However crowded the seat gets, it grows sideways, never taller than three chips:
+ * your seat sits on the stage's bottom edge.
+ */
+.extras {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, auto);
+  align-content: center;
+  justify-items: start;
+  gap: 4px 10px;
+  align-self: stretch;
+  padding-left: 14px;
+  border-left: 1.5px solid var(--ink-faint);
+}
+
+/* tall, or multiplayer opponent seats in the left column: stay inside the seat column so extras never cover the board */
+:global([data-layout='tall']) .plate,
+.compact {
+  flex-wrap: wrap;
+  max-width: 266px;
+  row-gap: 8px;
+}
+
+:global([data-layout='tall']) .extras,
+.compact .extras {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 4px 6px;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.compact .info {
+  flex: 1;
+}
+
+.compact .name {
+  max-width: 150px;
+}
+
+.counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.1);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.pool {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.poolItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 20px;
+}
+
+.poolPay {
+  padding: 2px 8px 2px 4px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: rgb(var(--ink-rgb) / 0.06);
+  box-shadow: 0 0 0 2px var(--ink-soft);
+  color: inherit;
+  cursor: pointer;
+}
+
+.poolPay:hover,
+.poolPay:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ink-strong);
+}
+
+.toPay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toPay > [role='img'] {
+  font-size: 22px;
+}
+
+.toPayLabel {
+  font-family: var(--font-print);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-print);
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.poolItem b {
+  font-family: var(--font-print);
+  font-size: 22px;
+}
+
+@keyframes hurt {
+  20% { color: var(--danger-text); transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-2px); }
+}
+
+@keyframes healed {
+  30% { color: var(--sage); transform: scale(1.08); }
+}
+
+@keyframes float {
+  from { opacity: 0; transform: translateY(8px); }
+  20% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hurt,
+  .healed {
+    animation: none;
+  }
+}
+
+/* outside the range of influence: the seat is printed faint */
+.outOfRange {
+  opacity: 0.55;
+}
+
+.range {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.1);
+  font-size: 14px;
+  letter-spacing: var(--tracking-print);
+}
+
+/* commander damage toggle and breakdown */
+.commanderDamageWrap {
+  position: relative;
+  display: contents;
+}
+
+.compact .commanderDamageWrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.cmdrToggle {
+  border: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--ink-faint);
+}
+
+.cmdrToggle:hover,
+.cmdrToggle:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--ink-strong);
+}
+
+.cmdrCount {
+  font-size: 13px;
+  opacity: 0.78;
+}
+
+/* its hits stand in the columns as chips of their own */
+.commanderDamage {
+  display: contents;
+}
+
+/* in compact multiplayer seats, expanded commander damage opens as a toggleable card instead of stretching the plate */
+.cmdrPopover {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: var(--z-lifted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgb(var(--mat-rgb) / 0.96);
+  box-shadow: inset 0 0 0 1.5px var(--ink-faint), var(--shadow-held);
+}
+
+.hitName {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hit b {
+  font-family: var(--font-print);
+  font-size: 19px;
+}
+
+/* six from lethal and closer */
+.hitDanger {
+  background: color-mix(in srgb, var(--oxblood) 45%, transparent);
+  color: var(--oxblood-ink);
+}
+
+/* the server said the player dropped off: they may come back within a few minutes */
+.offline {
+  background: rgb(var(--danger-rgb) / 0.16);
+  color: var(--danger-text);
+}
+
+/* a player out of the game: "Out" where the life was */
+.outLife {
+  font-size: 34px;
+  letter-spacing: var(--tracking-print-wide);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* the title and the showcase badges share a line under the name */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.titleRow .title {
+  min-width: 0;
+  margin-top: 0;
+}
+
+/*
+ * an AI opponent thinking (the game waits on it): perched on the plate's top edge so it never changes the plate's
+ * size; only appears after a second and holds briefly across back-to-back decisions so it never flickers
+ */
+.thinking {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateY(calc(-50% + 2px));
+  padding: 2px 9px 2px 7px;
+  border-radius: 999px;
+  background: rgb(var(--mat-rgb) / 0.94);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: rgb(var(--decision-rgb) / 0.85);
+  box-shadow: inset 0 0 0 1px rgb(var(--decision-rgb) / 0.36);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease-out 180ms, transform 220ms ease-out 180ms;
+}
+
+.thinkingActive {
+  opacity: 1;
+  transform: translateY(-50%);
+  transition: opacity 240ms ease-out, transform 240ms ease-out;
+}
+
+.thinkingDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--decision);
+  opacity: 0.85;
+}
+
+.thinkingActive .thinkingDot {
+  animation: thinkingDot 2s ease-in-out infinite;
+}
+
+@keyframes thinkingDot {
+  0%, 100% { opacity: 0.9; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.75); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking {
+    transition: none;
+  }
+
+  .thinkingActive .thinkingDot {
+    animation: none;
+  }
+}
+
+/* your mana available now, under your life */
+.manaAvailable {
+  font-size: 16px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

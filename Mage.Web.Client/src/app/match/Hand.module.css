@@ -1,0 +1,325 @@
+.hand {
+  /* a card's width (bigger with the "Match size" setting), and how much more of a bigger card sinks below the edge:
+     the same strip of every size shows, so a bigger hand doesn't climb into your lands */
+  --hand-sink: calc(var(--hand-card, 168px) * 236 / 168 - 236px);
+  position: absolute;
+  left: 50%;
+  bottom: calc(-118px - var(--hand-sink));
+  height: calc(var(--hand-card, 168px) * 236 / 168);
+  transform: translateX(-50%);
+  z-index: var(--z-hand);
+}
+
+/* the whole fan; in a hand too big for its room it's wider than .hand, and slides along inside it */
+.fan {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+}
+
+/* a hand that scrolls shows only its window across, but still lets cards rise above it */
+.scrolls {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* a card held in a drag travels anywhere on the stage */
+.scrolls.holding {
+  overflow: visible;
+}
+
+/* the window's ends, when cards lie beyond them: how many, and a click away */
+.more {
+  position: absolute;
+  top: 48px;
+  z-index: calc(var(--z-held) + 1);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.2);
+  border-radius: 999px;
+  background: rgb(var(--shade-rgb) / 0.85);
+  color: var(--ink-strong);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more:hover {
+  background: var(--mat-950);
+}
+
+.earlier {
+  left: 6px;
+}
+
+.later {
+  right: 6px;
+}
+
+.holding .more {
+  display: none;
+}
+
+/* keyboard focus scrolls the fan itself, and the arrows would cover the risen card */
+.hand:has(.card:focus-visible) .more {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card {
+  position: absolute;
+  bottom: 0;
+  width: var(--hand-card, 168px);
+  border-radius: var(--card-radius) / calc(var(--card-radius) * 63 / 88);
+  transform-origin: 50% 120%;
+  transform: translateY(var(--drop, 0)) rotate(var(--rotate, 0deg));
+  transition: left var(--dur-place) var(--ease-place), transform var(--dur-place) var(--ease-place);
+  cursor: default;
+  touch-action: none;
+  outline: none;
+}
+
+/* rises out of the hand: straighten, lift clear of the edge, grow */
+.card:focus-visible,
+:global(:root[data-input="gamepad"]) .card:focus {
+  transform: translateY(calc(-120px - var(--hand-sink, 0px))) rotate(0deg) scale(1.22);
+  z-index: var(--z-held) !important;
+}
+
+/* a mouse lifts the card it rests on (picked by Hand from the pointer's x); a finger has no hover (a tapped card would
+   stay up), so it lifts the card it holds */
+.card.lifted {
+  transform: translateY(calc(-120px - var(--hand-sink, 0px))) rotate(0deg) scale(1.22);
+  z-index: var(--z-held) !important;
+}
+
+.handTilt {
+  position: relative;
+  width: 100%;
+  border-radius: inherit;
+  perspective: 820px;
+}
+
+.handTiltInner {
+  width: 100%;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transition: transform 260ms cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+.handTilt[data-tilting] .handTiltInner {
+  will-change: transform;
+  transition: transform 70ms linear;
+  transform:
+    rotateY(calc(var(--mx, 0) * 10deg))
+    rotateX(calc(var(--my, 0) * -10deg))
+    translateZ(8px);
+}
+
+@media (hover: none) {
+  .card:active {
+    transform: translateY(calc(-120px - var(--hand-sink, 0px))) rotate(0deg) scale(1.22);
+    z-index: var(--z-held) !important;
+  }
+}
+
+.playable {
+  cursor: grab;
+  /* subtle lift so playable cards stand out in the fan regardless of card border color (#620) */
+  transform: translateY(calc(var(--drop, 0) - 8px)) rotate(var(--rotate, 0deg));
+}
+
+.playable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* dark keyline separates the glow from white-bordered cards; luminous cyan-blue pops on both dark and light borders (#620) */
+  box-shadow:
+    0 0 0 2px rgb(var(--void-rgb) / 0.92),
+    0 0 0 4.5px var(--playable),
+    0 0 18px 3px rgb(var(--playable-rgb) / 0.45);
+  pointer-events: none;
+}
+
+.playable:focus-visible::after {
+  box-shadow:
+    0 0 0 2px rgb(var(--void-rgb) / 0.92),
+    0 0 0 5px var(--decision);
+}
+
+.choosable {
+  cursor: pointer;
+}
+
+.choosable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 2px rgb(var(--void-rgb) / 0.92),
+    0 0 0 5px var(--decision),
+    0 0 22px 4px var(--decision-glow);
+  pointer-events: none;
+}
+
+.unchoosable {
+  filter: brightness(0.5) saturate(0.6);
+}
+
+/* an off-zone card held in the hand bar for the step, but currently uncastable (e.g. missing an additional cost) */
+.fromZoneLocked {
+  filter: brightness(0.62) saturate(0.65);
+}
+
+/* played, and the server hasn't answered yet: already on its way out of the hand */
+.pending,
+.card.pending {
+  transform: translateY(calc(-150px - var(--hand-sink, 0px))) rotate(0deg) scale(1.08);
+  cursor: progress;
+  z-index: var(--z-held) !important;
+}
+
+.selected {
+  transform: translateY(-60px) rotate(0deg);
+}
+
+.selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 2px rgb(var(--void-rgb) / 0.92),
+    0 0 0 5px var(--decision),
+    0 0 18px 4px var(--decision-glow);
+  pointer-events: none;
+}
+
+.dragging {
+  cursor: grabbing;
+  filter: drop-shadow(0 30px 40px rgb(var(--shade-rgb) / 0.55));
+}
+
+/* backs (a watched hand that stays hidden): nothing to read, so nothing rises */
+.faceDown:hover {
+  transform: translateY(var(--drop, 0)) rotate(var(--rotate, 0deg));
+}
+
+/* tall: on a taller tablet the hand stands higher, so more of each card shows */
+:global([data-layout='tall']) .hand {
+  bottom: calc(-118px - var(--hand-sink) + var(--hand-raise, 0px));
+}
+
+/* played from another zone (an adventurer in exile, flashback): it joins the hand while it can be played */
+.fromZone {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(var(--shade-rgb) / 0.82);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* a card in your own hand that opponents have seen revealed */
+.revealedTag {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(var(--mat-rgb) / 0.88);
+  box-shadow: inset 0 0 0 1px rgb(var(--brass-rgb) / 0.55);
+  color: var(--brass-ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.keyHint {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--mat-950);
+  color: var(--ink-strong);
+  font-family: inherit;
+  font-size: 21px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.keyHintShown,
+.lifted .keyHint,
+.card:focus-visible .keyHint {
+  opacity: 1;
+}
+
+.controlledBar {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  z-index: calc(var(--z-held) + 1);
+  pointer-events: none;
+}
+
+.controlledBanner {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgb(var(--mat-rgb) / 0.92);
+  box-shadow: inset 0 0 0 1px rgb(var(--brass-rgb) / 0.65), var(--shadow-placed);
+  color: var(--brass-ink);
+  font-family: var(--font-print);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-print);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.switchHand {
+  padding: 3px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--mat-rgb) / 0.94);
+  box-shadow: inset 0 0 0 1.5px var(--decision), var(--shadow-placed);
+  color: var(--ink-strong);
+  font-family: var(--font-print);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-print);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.switchHand:hover {
+  background: rgb(var(--decision-rgb) / 0.2);
+}

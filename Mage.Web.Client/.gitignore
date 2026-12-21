@@ -1,0 +1,37 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Test and tool output
+.tmp
+test-results
+playwright-report
+blob-report
+coverage
+
+# the GitHub release's notes, written by the image workflow for a release build (scripts/release-notes-plugin.ts)
+release-notes.md
+
+# compiled in-browser neural AI WASM runtime (built by scripts/build-browser-ai-wasm.sh or Dockerfile.web)
+public/wasm/*.wasm
