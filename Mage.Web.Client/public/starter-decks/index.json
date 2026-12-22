@@ -1,5 +1,27 @@
 [
   {
+    "file": "my-tchalla.dck",
+    "name": "T'Challa (mine)",
+    "cards": 96,
+    "format": "Variant Magic - Commander",
+    "cover": {
+      "name": "T'Challa, the Black Panther",
+      "setCode": "MSC",
+      "cardNumber": "7"
+    }
+  },
+  {
+    "file": "my-vito-vamps.dck",
+    "name": "VitoVamps (mine)",
+    "cards": 93,
+    "format": "Variant Magic - Commander",
+    "cover": {
+      "name": "Vito, Thorn of the Dusk Rose",
+      "setCode": "M21",
+      "cardNumber": "127"
+    }
+  },
+  {
     "file": "ajani-valiant-protector.dck",
     "name": "Ajani, Valiant Protector",
     "cards": 60,
